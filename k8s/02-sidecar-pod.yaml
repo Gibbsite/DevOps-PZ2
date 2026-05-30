@@ -1,0 +1,39 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: cyber-auth-pod
+spec:
+  volumes:
+    - name: audit-logs
+      emptyDir: {}
+  containers:
+    - name: api-service
+      image: cyber-api-local:v2
+      imagePullPolicy: IfNotPresent
+      ports:
+        - containerPort: 8000
+      resources:
+        requests:
+          memory: "64Mi"
+          cpu: "100m"
+        limits:
+          memory: "128Mi"
+          cpu: "250m"
+      volumeMounts:
+        - name: audit-logs
+          mountPath: /app/logs
+          
+    - name: log-monitor
+      image: cyber-api-local:v2
+      imagePullPolicy: IfNotPresent
+      command: ["/bin/sh", "-c", "touch /audit/security_audit.log && tail -n+1 -f /audit/security_audit.log"]
+      resources:
+        requests:
+          memory: "32Mi"
+          cpu: "50m"
+        limits:
+          memory: "64Mi"
+          cpu: "100m"
+      volumeMounts:
+        - name: audit-logs
+          mountPath: /audit
